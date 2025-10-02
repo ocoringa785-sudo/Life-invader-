@@ -1,0 +1,619 @@
+
+<body>acabei de criar a LIFE INVADER.
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Life Invader</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #1a2a6c, #b21f1f, #1a2a6c);
+      color: white;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: rgba(0, 0, 0, 0.7);
+      padding: 30px;
+      border-radius: 15px;
+      width: 100%;
+      max-width: 500px;
+      text-align: center;
+      box-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
+    }
+
+    h1 {
+      color: #ff4d4d;
+      margin-bottom: 20px;
+      font-size: 2.5rem;
+      text-shadow: 0 0 10px rgba(255, 0, 0, 0.7);
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border: none;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+      font-size: 1rem;
+    }
+
+    input::placeholder {
+      color: #aaa;
+    }
+
+    button {
+      background: #ff3333;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      margin-top: 15px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: #ff0000;
+    }
+
+    #login-screen, #profile-screen {
+      transition: opacity 0.4s;
+    }
+
+    #profile-screen {
+      display: none;
+    }
+
+    .profile-pic {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #ff4d4d;
+      margin: 0 auto 20px;
+      background: #ccc;
+      display: block;
+    }
+
+    .edit-btn {
+      background: #444;
+      font-size: 0.9rem;
+      padding: 6px 12px;
+      margin-top: 10px;
+    }
+
+    .edit-btn:hover {
+      background: #666;
+    }
+
+    .file-input {
+      display: none;
+    }
+
+    .file-label {
+      display: inline-block;
+      background: #ff6666;
+      padding: 8px 15px;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-top: 10px;
+      font-size: 0.9rem;
+    }
+
+    .file-label:hover {
+      background: #ff4d4d;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Tela de Login -->
+    <div id="login-screen">
+      <h1>Life Invader</h1>
+      <p>Bem-vindo ao Life Invader! Por favor, entre com suas credenciais.</p>
+      <input type="text" id="username" placeholder="Nome de usuário" autocomplete="off" />
+      <input type="password" id="password" placeholder="Senha" />
+      <button onclick="login()">Entrar</button>
+    </div>
+
+    <!-- Tela de Perfil -->
+    <div id="profile-screen">
+      <h1>Perfil</h1>
+      <img id="profilePic" class="profile-pic" src="https://via.placeholder.com/120?text=Foto" alt="Foto de perfil" />
+      <div>
+        <p><strong>Usuário:</strong> <span id="displayName">Carregando...</span></p>
+        <button class="edit-btn" onclick="editName()">Editar Nome</button>
+      </div>
+      <label class="file-label" for="photoInput">Trocar Foto</label>
+      <input type="file" id="photoInput" class="file-input" accept="image/*" />
+
+      <button onclick="logout()" style="margin-top: 20px; background: #666;">Sair</button>
+    </div>
+  </div>
+
+  <script>
+    function login() {
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+
+      if (!username || !password) {
+        alert('Por favor, preencha usuário e senha.');
+        return;
+      }
+
+      // Salva no localStorage (simulando login)
+      localStorage.setItem('lifeInvaderUser', username);
+      localStorage.setItem('lifeInvaderPhoto', document.getElementById('profilePic').src);
+
+      showProfile();
+    }
+
+    function showProfile() {
+      const username = localStorage.getItem('lifeInvaderUser') || 'Anônimo';
+      document.getElementById('displayName').textContent = username;
+
+      const savedPhoto = localStorage.getItem('lifeInvaderPhoto');
+      if (savedPhoto) {
+        document.getElementById('profilePic').src = savedPhoto;
+      }
+
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('profile-screen').style.display = 'block';
+    }
+
+    function editName() {
+      const newName = prompt('Digite seu novo nome de usuário:');
+      if (newName && newName.trim()) {
+        localStorage.setItem('lifeInvaderUser', newName.trim());
+        document.getElementById('displayName').textContent = newName.trim();
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem('lifeInvaderUser');
+      localStorage.removeItem('lifeInvaderPhoto');
+      document.getElementById('username').value = '';
+      document.getElementById('password').value = '';
+      document.getElementById('profile-screen').style.display = 'none';
+      document.getElementById('login-screen').style.display = 'block';
+    }
+
+    // Trocar foto de perfil
+    document.getElementById('photoInput').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(event) {
+          const imgSrc = event.target.result;
+          document.getElementById('profilePic').src = imgSrc;
+          localStorage.setItem('lifeInvaderPhoto', imgSrc);
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    // Carregar perfil automaticamente se já estiver logado
+    window.onload = function() {
+      if (localStorage.getItem('lifeInvaderUser')) {
+        showProfile();
+      }
+    };
+  </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>FEED</title>
+  <style>
+    body {
+      background: #000;
+      color: white;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      padding: 20px;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      flex-direction: column;
+    }
+
+    .feed-btn {
+      background: rgba(0, 0, 0, 0.8);
+      padding: 30px 20px;
+      border-radius: 20px;
+      box-shadow: 0 0 30px rgba(255, 0, 0, 0.6);
+      text-align: center;
+      max-width: 300px;
+      width: 100%;
+      margin-top: 40px;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .feed-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 40px rgba(255, 0, 0, 0.8);
+    }
+
+    .add-icon {
+      font-size: 5rem;
+      color: #ff3333;
+      margin-bottom: 10px;
+      text-shadow: 0 0 15px rgba(255, 0, 0, 0.9);
+      display: block;
+    }
+
+    .feed-text {
+      color: #ff3333;
+      font-size: 1.5rem;
+      font-weight: bold;
+      text-shadow: 0 0 10px rgba(255, 0, 0, 0.7);
+      margin: 0;
+    }
+
+    #fileInput {
+      display: none;
+    }
+
+    .feed-container {
+      width: 100%;
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .post {
+      background: #1a1a1a;
+      padding: 15px;
+      border-radius: 10px;
+      border-left: 4px solid #ff3333;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .post-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .delete-btn {
+      background: #ff0000;
+      color: white;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: bold;
+    }
+
+    .delete-btn:hover {
+      background: #cc0000;
+    }
+
+    .post-media {
+      max-width: 100%;
+      border-radius: 8px;
+      margin-top: 10px;
+      display: block;
+    }
+
+    .post video {
+      height: auto;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ESPAÇO EM BRANCO PARA SIMULAR PERFIL ACIMA -->
+  <div style="height: 200px; background: transparent;"></div>
+
+  <!-- BOTÃO FEED FUNCIONAL -->
+  <label for="fileInput" class="feed-btn">
+    <span class="add-icon">➕</span>
+    <span class="feed-text">FEED</span>
+  </label>
+
+  <!-- Input oculto que abre a galeria ao clicar no label -->
+  <input type="file" id="fileInput" accept="image/*,video/*" />
+
+  <script>
+    document.getElementById('fileInput').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        const mediaUrl = event.target.result;
+        const isVideo = file.type.startsWith('video/');
+
+        const feed = document.getElementById('feedContainer');
+        const post = document.createElement('div');
+        post.className = 'post';
+();
+        };
+
+        // Cria o cabeçalho com o botão de exclusão
+        const header = document.createElement('div');
+        header.className = 'post-header';
+        header.appendChild(deleteBtn);
+
+        // Adiciona o conteúdo da mídia
+        let mediaElement = '';
+        if (isVideo) {
+          mediaElement = `
+            <video controls poster="https://via.placeholder.com/300?text=Vídeo">
+              <source src="${mediaUrl}" type="${file.type}">
+              Seu navegador não suporta vídeo.
+            </video>
+          `;
+        } else {
+          mediaElement = `<img src="${mediaUrl}" class="post-media" alt="Postagem">`;
+        }
+
+        post.innerHTML = `
+          ${header.outerHTML}
+          ${mediaElement}
+        `;
+
+        feed.prepend(post); // Adiciona no topo
+
+        // Limpa o input para poder selecionar o mesmo arquivo novamente
+        e.target.value = '';
+      };
+
+      reader.readAsDataURL(file);
+    });
+  </script>
+
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>FEED</title>
+  <style>
+    body {
+      background: #000;
+      color: white;
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      margin: 0;
+    }
+
+    .add-btn {
+      background: #ff3333;
+      color: white;
+      border: none;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      font-size: 2rem;
+      cursor: pointer;
+      box-shadow: 0 0 15px rgba(255, 0, 0, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+    }
+
+    #fileInput {
+      display: none;
+    }
+
+    .post {
+      position: relative;
+      background: #1a1a1a;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 10px;
+      border-left: 3px solid #ff3333;
+    }
+
+    .delete-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: #ff0000;
+      color: white;
+      border: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    .post img {
+      width: 100%;
+      border-radius: 8px;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Botão ➕ para postar -->
+  <label for="fileInput" class="add-btn">➕</label>
+  <input type="file" id="fileInput" accept="image/*" />
+
+  <!-- Feed de fotos -->
+  <div id="feed"></div>
+
+  <script>
+    const fileInput = document.getElementById('fileInput');
+    const feed = document.getElementById('feed');
+
+    fileInput.addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        const img = document.createElement('img');
+        img.src = event.target.result;
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.className = 'delete-btn';
+        deleteBtn.textContent = '×';
+        deleteBtn.onclick = () => post.remove();
+
+        const post = document.createElement('div');
+        post.className = 'post';
+        post.appendChild(deleteBtn);
+        post.appendChild(img);
+
+        feed.prepend(post);
+        fileInput.value = '';
+      };
+      reader.readAsDataURL(file);
+    });
+  </script>
+
+</body>
+</html>
+<!-- Ícone de busca (lupa) no canto superior direito -->
+<style>
+  #searchIcon {
+    position: absolute;
+    top: 10px;
+    right: 60px; /* Ajuste conforme necessário */
+    font-size: 24px;
+    cursor: pointer;
+    color: white;
+    z-index: 1000;
+    transition: transform 0.2s;
+  }
+  #searchIcon:hover {
+    transform: scale(1.2);
+  }
+  #searchBox {
+    position: absolute;
+    top: 50px;
+    right: 20px;
+    background: #111;
+    padding: 15px;
+    border-radius: 8px;
+    box-shadow: 0 0 15px rgba(255,0,0,0.5);
+    z-index: 999;
+    display: none;
+    width: 280px;
+  }
+  #searchBox input {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #333;
+    background: #222;
+    color: white;
+    border-radius: 4px;
+    font-size: 14px;
+  }
+  .user-item {
+    padding: 8px;
+    background: #333;
+    margin: 5px 0;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .user-item:hover {
+    background: #555;
+  }
+</style>
+
+<span id="searchIcon">🔍</span>
+
+<div id="searchBox">
+  <input type="text" id="searchInput" placeholder="Buscar usuário..." />
+  <ul id="userList"></ul>
+</div>
+
+<script>
+  // Lista de usuários (simulação)
+  const usuarios = [
+    { nome: "Ana Silva", email: "ana@email.com" },
+    { nome: "Bruno Costa", email: "bruno@email.com" },
+    { nome: "Carla Mendes", email: "carla@email.com" },
+    { nome: "Daniel Rocha", email: "daniel@email.com" },
+    { nome: "Elisa Ferreira", email: "elisa@email.com" },
+    { nome: "Fernando Almeida", email: "fernando@email.com" },
+    { nome: "Miguel", email: "miguel@email.com" } // você mesmo
+  ];
+
+  const searchIcon = document.getElementById("searchIcon");
+  const searchBox = document.getElementById("searchBox");
+  const searchInput = document.getElementById("searchInput");
+  const userList = document.getElementById("userList");
+
+  // Mostrar/esconder a caixa de busca
+  searchIcon.addEventListener("click", () => {
+    if (searchBox.style.display === "block") {
+      searchBox.style.display = "none";
+    } else {
+      searchBox.style.display = "block";
+      searchInput.focus();
+    }
+  });
+
+  // Filtrar usuários
+  function filterUsers(query) {
+    userList.innerHTML = "";
+    if (!query.trim()) return;
+
+    const filtered = usuarios.filter(user =>
+      user.nome.toLowerCase().includes(query.toLowerCase())
+    );
+
+    filtered.forEach(user => {
+      const li = document.createElement("li");
+      li.className = "user-item";
+      li.textContent = user.nome;
+      li.addEventListener("click", () => {
+        alert(`Você selecionou: ${user.nome}`);
+        searchBox.style.display = "none";
+      });
+      userList.appendChild(li);
+    });
+  }
+
+  // Evento de digitação
+  searchInput.addEventListener("input", (e) => {
+    filterUsers(e.target.value);
+  });
+
+  // Fechar busca se clicar fora
+  document.addEventListener("click", (e) => {
+    if (!searchBox.contains(e.target) && e.target !== searchIcon) {
+      searchBox.style.display = "none";
+    }
+  });
+</script>
